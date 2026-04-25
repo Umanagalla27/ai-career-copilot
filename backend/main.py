@@ -1,6 +1,6 @@
 from fastapi import FastAPI, UploadFile, File, Body, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from langchain_core.messages import HumanMessage
 from utils.parser import extract_skills
 from utils.ats_score import calculate_ats
@@ -12,6 +12,21 @@ from agents.langgraph_flow import build_graph
 from db import users, history
 import io
 import os
+import logging
+import time
+import json
+from pythonjsonlogger import jsonlogger
+
+# ── Structured JSON logging (shipped to Elasticsearch via Logstash) ──
+logger = logging.getLogger("ai_career_copilot")
+handler = logging.StreamHandler()
+formatter = jsonlogger.JsonFormatter(
+    fmt="%(asctime)s %(levelname)s %(name)s %(message)s",
+    datefmt="%Y-%m-%dT%H:%M:%S"
+)
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 
 def extract_text_from_file(content: bytes, filename: str) -> str:
@@ -46,7 +61,11 @@ def extract_text_from_file(content: bytes, filename: str) -> str:
         except UnicodeDecodeError:
             return content.decode("latin-1")
 
-app = FastAPI()
+app = FastAPI(
+    title="AI Career Copilot",
+    description="AI-powered resume analysis, ATS scoring, job matching, and interview coaching.",
+    version="1.0.0"
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -55,6 +74,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── Prometheus metrics endpoint (/metrics) ──────────────────────────
+try:
+    from prometheus_fastapi_instrumentator import Instrumentator
+    Instrumentator(
+        should_group_status_codes=True,
+        should_ignore_untemplated=True,
+        should_respect_env_var=False,
+        should_instrument_requests_inprogress=True,
+        inprogress_name="http_requests_in_progress",
+        inprogress_labels=True,
+    ).instrument(app).expose(app, endpoint="/metrics")
+    logger.info("Prometheus instrumentation enabled — /metrics available")
+except ImportError:
+    logger.warning("prometheus-fastapi-instrumentator not installed; /metrics unavailable")
 
 # Ensure data file exists or use a default list
 data_path = os.path.join(os.path.dirname(__file__), "../data/jobs.txt")
@@ -77,6 +111,16 @@ graph = build_graph()
 def read_root():
     return RedirectResponse(url='/docs')
 
+
+@app.get("/health")
+def health_check():
+    """Liveness/readiness probe for Docker and Kubernetes."""
+    return JSONResponse(status_code=200, content={
+        "status": "healthy",
+        "service": "ai-career-copilot-backend",
+        "version": "1.0.0"
+    })
+
 @app.post("/register")
 def register(user: dict):
     try:
@@ -97,7 +141,10 @@ def login(user: dict):
         raise HTTPException(status_code=503, detail=f"Database unavailable: {e}")
 
 @app.post("/analyze")
+# Logs each request for Elasticsearch ingestion
 async def analyze(file: UploadFile = File(...)):
+    start_time = time.time()
+    logger.info("analyze_request_started", extra={"filename": file.filename, "content_type": file.content_type})
     content = await file.read()
     text = extract_text_from_file(content, file.filename or "upload.txt")
 
@@ -129,6 +176,15 @@ async def analyze(file: UploadFile = File(...)):
         })
     except Exception as db_err:
         print(f"Warning: Could not save to history (MongoDB may be down): {db_err}")
+
+    duration = round(time.time() - start_time, 3)
+    logger.info("analyze_request_completed", extra={
+        "filename": file.filename,
+        "skills_count": len(skills),
+        "jobs_count": len(jobs + live),
+        "ats_score": ats,
+        "duration_seconds": duration
+    })
 
     return {
         "skills": skills,

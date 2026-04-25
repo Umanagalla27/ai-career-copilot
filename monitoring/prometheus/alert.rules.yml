@@ -1,0 +1,67 @@
+groups:
+  - name: ai-career-copilot-alerts
+    interval: 30s
+    rules:
+
+      # Backend down
+      - alert: BackendDown
+        expr: up{job="ai-career-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "AI Career Copilot backend is DOWN"
+          description: "The FastAPI backend has been unreachable for more than 1 minute."
+
+      # High error rate
+      - alert: HighErrorRate
+        expr: |
+          rate(http_requests_total{job="ai-career-backend", status=~"5.."}[5m]) /
+          rate(http_requests_total{job="ai-career-backend"}[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High HTTP error rate on backend"
+          description: "Error rate is above 5% for the past 2 minutes."
+
+      # Slow response time
+      - alert: SlowResponseTime
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="ai-career-backend"}[5m])
+          ) > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "Backend p95 response time > 10s"
+          description: "The 95th percentile response time exceeds 10 seconds."
+
+      # Resume analysis endpoint slow
+      - alert: AnalyzeEndpointSlow
+        expr: |
+          histogram_quantile(0.90,
+            rate(http_request_duration_seconds_bucket{job="ai-career-backend", handler="/analyze"}[5m])
+          ) > 30
+        for: 3m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "/analyze endpoint p90 > 30s"
+          description: "Resume analysis is taking longer than expected (>30s at p90)."
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes{job="ai-career-backend"} > 1.5e9
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "Backend memory usage is high (>1.5GB)"
+          description: "The backend process is using excessive memory."

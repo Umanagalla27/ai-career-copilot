@@ -1,0 +1,50 @@
+---
+# ArgoCD Application — AI Career Copilot
+# Deploys the full stack to Kubernetes via GitOps
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-career-copilot
+  namespace: argocd
+  labels:
+    app: ai-career-copilot
+    team: platform
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-succeeded.slack: deployments
+spec:
+  project: default
+
+  # Source: Pull from GitHub repo
+  source:
+    repoURL: https://github.com/Umanagalla27/ai-career-copilot.git
+    targetRevision: main
+    path: k8s                   # Kubernetes manifests folder
+
+  # Destination: Deploy to cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-career-copilot
+
+  # Sync policy
+  syncPolicy:
+    automated:
+      prune: true               # Remove resources no longer in git
+      selfHeal: true            # Auto-fix drift
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true    # Auto-create namespace
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m
+
+  # Health checks
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas        # Allow HPA to manage replicas
