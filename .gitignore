@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+pip-wheel-metadata/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env.bak
+
+# Environment secrets — NEVER commit this
+.env
+
+# spaCy model cache
+*.bin
+
+# HuggingFace model cache
+.cache/
+
+# FAISS index files
+*.faiss
+*.pkl
+
+# Logs
+*.log
+logs/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# React build output
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Docker
+*.dockerignore
+
+# Test output
+out.txt
+coverage/
+.pytest_cache/
+htmlcov/
+
+# Compiled
+*.class
+*.jar

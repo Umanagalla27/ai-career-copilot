@@ -1,0 +1,10 @@
+Python Developer with FastAPI 
+Backend Engineer with Node.js 
+Frontend Developer with React
+Data Scientist with Machine Learning
+Cloud Architect with AWS
+DevOps Engineer with Docker and Kubernetes
+Full Stack Developer
+Software Engineer
+Mobile App Developer
+UI/UX Designer
