@@ -10,6 +10,16 @@
 
 ---
 
+## 📸 Screenshots
+
+### Main Dashboard
+![AI Career Copilot Dashboard](docs/images/dashboard.png)
+
+### Backend API Documentation
+![FastAPI Swagger Docs](docs/images/api_docs.png)
+
+---
+
 ## ✨ Features
 
 | Feature | Description |
@@ -58,6 +68,7 @@ ai-career-copilot/
 │           └── api.js          # Fetch API calls to backend (/analyze, /voice)
 ├── data/
 │   └── jobs.txt                # Job listings for FAISS vector database
+├── docs/images/                # Project screenshots for README
 └── .env                        # Environment variables (DO NOT commit secrets)
 ```
 
@@ -70,22 +81,24 @@ Make sure the following are installed before running the project:
 - **Python 3.10+** — [Download](https://www.python.org/downloads/)
 - **Node.js 18+** and **npm** — [Download](https://nodejs.org/)
 - **Git** — [Download](https://git-scm.com/)
-- **MongoDB** *(optional)* — [Download](https://www.mongodb.com/try/download/community) — History saving requires MongoDB; the app works without it.
+- **MongoDB** *(optional)* — [Download](https://www.mongodb.com/try/download/community)
+
+> The app works **without MongoDB** — history saving is optional.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Complete Setup & Run Steps
 
-### 1. Clone the Repository
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/Umanagalla27/ai-career-copilot.git
 cd ai-career-copilot
 ```
 
-### 2. Configure Environment Variables
+### Step 2 — Configure Environment Variables
 
-Create a `.env` file in the **root** of the project (copy from the example below):
+Create a `.env` file in the **root** of the project:
 
 ```env
 HF_API_KEY=your_huggingface_api_token_here
@@ -95,23 +108,23 @@ JWT_SECRET=your_strong_random_secret_here
 ```
 
 > **Where to get API keys:**
-> - `HF_API_KEY` → [HuggingFace Settings → Access Tokens](https://huggingface.co/settings/tokens)
-> - `SERPAPI_KEY` → [SerpAPI Dashboard](https://serpapi.com/dashboard) (100 free searches/month)
-> - `MONGO_URI` → Local MongoDB or [MongoDB Atlas](https://www.mongodb.com/atlas) free cluster
-> - `JWT_SECRET` → Any random string (e.g., run `python -c "import secrets; print(secrets.token_hex(32))"`)
+> - `HF_API_KEY` → [HuggingFace Settings → Access Tokens](https://huggingface.co/settings/tokens) *(free)*
+> - `SERPAPI_KEY` → [SerpAPI Dashboard](https://serpapi.com/dashboard) *(100 free searches/month)*
+> - `MONGO_URI` → Local MongoDB or [MongoDB Atlas](https://www.mongodb.com/atlas) free tier
+> - `JWT_SECRET` → Any random string: `python -c "import secrets; print(secrets.token_hex(32))"`
 
 ---
 
-## 🐍 Backend Setup
+### Step 3 — Backend Setup
 
 ```bash
-# Navigate to the backend folder
+# Navigate to the backend directory
 cd backend
 
-# Create a virtual environment
+# Create a Python virtual environment
 python -m venv venv
 
-# Activate the virtual environment
+# Activate it
 # Windows:
 venv\Scripts\activate
 # macOS / Linux:
@@ -123,44 +136,46 @@ pip install -r requirements.txt
 # Download the spaCy English language model (required for resume parsing)
 python -m spacy download en_core_web_sm
 
-# Start the backend server
+# Start the FastAPI backend server
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-✅ Backend will be running at: **http://localhost:8000**  
-📚 Interactive API docs: **http://localhost:8000/docs**
+✅ **Backend running at:** `http://localhost:8000`  
+📚 **Interactive API Docs:** `http://localhost:8000/docs`
 
 ---
 
-## ⚛️ Frontend Setup
+### Step 4 — Frontend Setup
 
-Open a **new terminal window**, then:
+Open a **new terminal window**:
 
 ```bash
-# Navigate to the frontend folder
+# Navigate to the frontend directory
 cd frontend
 
 # Install Node.js dependencies
 npm install
 
-# Start the development server
+# Start the React development server
 npm start
 ```
 
-✅ Frontend will be running at: **http://localhost:3000**
+✅ **Frontend running at:** `http://localhost:3000`
 
 ---
 
-## 🔑 Environment Variables Reference
+### Step 5 — Use the Application
 
-| Variable | Required | Description |
-|---|---|---|
-| `HF_API_KEY` | ✅ Yes | HuggingFace API token for the LLM agent (Phi-3-mini) |
-| `SERPAPI_KEY` | ⚠️ Optional | SerpAPI key for live Google Jobs fetching |
-| `MONGO_URI` | ⚠️ Optional | MongoDB URI for history persistence |
-| `JWT_SECRET` | ✅ Yes | Secret key for signing JWT tokens |
-
-> **Note:** The app runs without MongoDB and SerpAPI — it will use mock data for jobs and skip history saving gracefully.
+1. Open **http://localhost:3000** in your browser
+2. Upload your resume (`.pdf`, `.docx`, or `.txt`)
+3. Click **"🚀 Analyze Resume"** and wait 15–30 seconds
+4. View your results:
+   - 🏷️ Extracted skills with color badges
+   - 📊 ATS compatibility score (0–100) with bar chart
+   - 💼 Matched job opportunities
+   - 🤖 AI career coaching strategy
+5. Click **"🎤 Start Interview"** to practice voice interview
+6. Speak your answer — receive AI feedback instantly
 
 ---
 
@@ -168,55 +183,58 @@ npm start
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/` | Redirects to interactive API docs |
-| `POST` | `/analyze` | Upload resume (PDF/DOCX/TXT) for full analysis |
-| `POST` | `/voice` | Submit voice interview answer for AI feedback |
-| `POST` | `/register` | Register a new user account |
+| `GET` | `/` | Redirects to Swagger API docs |
+| `POST` | `/analyze` | Upload resume (PDF/DOCX/TXT) → returns skills, ATS score, jobs, AI advice |
+| `POST` | `/voice` | Submit spoken answer → returns AI interview feedback |
+| `POST` | `/register` | Create a new user account |
 | `POST` | `/login` | Login and receive a JWT token |
 
-### Example: Analyze Resume
+### Example: Analyze Resume via curl
 
 ```bash
 curl -X POST "http://localhost:8000/analyze" \
   -F "file=@your_resume.pdf"
 ```
 
-**Response:**
+**Sample Response:**
 ```json
 {
-  "skills": ["Python", "Django", "AWS", "Machine Learning"],
-  "jobs": ["Senior Python Developer - Google", "ML Engineer - OpenAI"],
+  "skills": ["Python", "Django", "AWS", "Machine Learning", "Docker"],
+  "jobs": [
+    "Senior Python Developer - Google",
+    "ML Engineer - OpenAI",
+    "Backend Developer - Microsoft"
+  ],
   "ats_score": 78,
-  "ai": "Your resume shows strong Python backend skills. Consider adding Kubernetes and system design experience to target senior roles.",
-  "workflow": {"resume": "parsed", "jobs": "matched", "interview": "done"}
+  "ai": "Your resume shows strong Python backend skills. Consider adding Kubernetes and system design experience to target senior roles at FAANG companies.",
+  "workflow": {
+    "resume": "parsed",
+    "jobs": "matched",
+    "interview": "done"
+  }
 }
 ```
 
 ---
 
-## 🧪 How to Use
+## 🔑 Environment Variables Reference
 
-1. **Open the app** at `http://localhost:3000`
-2. **Upload your resume** — supports `.pdf`, `.docx`, and `.txt` formats
-3. **Click "🚀 Analyze Resume"** and wait for the AI to process it (10–30 seconds)
-4. **View your results:**
-   - 📌 Extracted skills tagged with color badges
-   - 📊 ATS compatibility score (0–100) with bar chart
-   - 💼 Matched job opportunities (live + RAG-matched)
-   - 🤖 AI career strategy from the LangGraph multi-agent workflow
-5. **Practice interviews** — click "🎤 Start Interview" and speak your answer
-6. **Receive AI feedback** on your communication and STAR method usage
+| Variable | Required | Description |
+|---|---|---|
+| `HF_API_KEY` | ✅ Yes | HuggingFace token for LLM agent (Phi-3-mini) and embeddings |
+| `SERPAPI_KEY` | ⚠️ Optional | SerpAPI key for live Google Jobs fetching |
+| `MONGO_URI` | ⚠️ Optional | MongoDB connection string for history persistence |
+| `JWT_SECRET` | ✅ Yes | Secret key for signing JWT auth tokens |
 
 ---
 
 ## 🐳 Docker Deployment
 
 ```bash
-# Build the backend Docker image
+# Build and run the backend container
 cd backend
 docker build -t ai-career-copilot-backend .
 
-# Run the container
 docker run -p 8000:8000 \
   -e HF_API_KEY=your_key \
   -e SERPAPI_KEY=your_key \
@@ -229,14 +247,14 @@ docker run -p 8000:8000 \
 
 ## 🔧 Troubleshooting
 
-### ❌ "Failed to analyze resume. Make sure the backend is running."
-- Ensure the backend is running on port 8000: `uvicorn main:app --port 8000`
-- Check if there are any Python errors in the backend terminal
-- Make sure CORS is not blocked — the backend allows all origins by default
+### ❌ "Failed to analyze resume"
+- Make sure backend is running: `uvicorn main:app --port 8000`
+- Check for Python errors in the backend terminal
+- Ensure the backend is on port `8000` (frontend calls `http://localhost:8000`)
 
 ### ❌ MongoDB connection errors
-- The app works **without MongoDB** — history saving is optional
-- To enable MongoDB: [Install MongoDB Community](https://www.mongodb.com/try/download/community) and start the service
+- MongoDB is **optional** — the app works without it (history saving is skipped)
+- To enable: install MongoDB and start the `mongod` service
 
 ### ❌ spaCy model not found
 ```bash
@@ -244,12 +262,12 @@ python -m spacy download en_core_web_sm
 ```
 
 ### ❌ HuggingFace rate limit warnings
-- Get a free HuggingFace token from [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
-- Add it to `.env` as `HF_API_KEY=hf_your_token_here`
+- Get a free token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+- Add to `.env`: `HF_API_KEY=hf_your_token_here`
 
-### ❌ Frontend not connecting to backend
-- Ensure backend is on port `8000` and frontend on port `3000`
-- Check `frontend/src/services/api.js` — API base URL is `http://localhost:8000`
+### ❌ Voice interview not working
+- Use **Chrome or Edge** browser (Firefox doesn't support Web Speech API)
+- Allow microphone access when prompted
 
 ---
 
@@ -261,38 +279,47 @@ python -m spacy download en_core_web_sm
 | **FastAPI** | High-performance REST API framework |
 | **LangChain** | LLM orchestration and tool calling |
 | **LangGraph** | Stateful multi-agent workflow graphs |
-| **FAISS** | Vector similarity search for RAG |
-| **HuggingFace** | Embeddings (all-MiniLM-L6-v2) + LLM (Phi-3-mini) |
+| **FAISS** | Vector similarity search for RAG pipeline |
+| **HuggingFace** | Embeddings (`all-MiniLM-L6-v2`) + LLM (`Phi-3-mini`) |
 | **spaCy** | NLP-based skill extraction from resume text |
-| **MongoDB** | History persistence (optional) |
-| **pymongo** | MongoDB Python driver |
+| **MongoDB + pymongo** | History persistence (optional) |
 | **python-jose** | JWT token creation and verification |
-| **passlib** | bcrypt password hashing |
-| **SerpAPI** | Google Jobs API for live job listings |
+| **passlib[bcrypt]** | Secure password hashing |
+| **SerpAPI** | Live Google Jobs listings |
+| **PyPDF2 / python-docx** | PDF and DOCX resume parsing |
 
 ### Frontend
 | Technology | Purpose |
 |---|---|
 | **React 18** | UI component framework |
-| **Chart.js + react-chartjs-2** | ATS score visualization |
-| **Web Speech API** | Browser-native voice recognition |
+| **Chart.js + react-chartjs-2** | ATS score bar chart visualization |
+| **Web Speech API** | Browser-native voice recognition (no dependencies) |
 | **Vanilla CSS** | Custom glassmorphism dark theme |
 | **Google Fonts (Outfit)** | Modern typography |
 
 ---
 
-## 📁 Key Files
+## 📋 Git Commands Used to Push This Project
 
-| File | Description |
-|---|---|
-| `backend/main.py` | All FastAPI routes and startup logic |
-| `backend/agents/agent_system.py` | LangChain ReAct agent with career coaching tools |
-| `backend/agents/langgraph_flow.py` | LangGraph 3-step career workflow |
-| `backend/rag/pipeline.py` | FAISS vector store for semantic job matching |
-| `frontend/src/App.js` | Main React app with resume upload flow |
-| `frontend/src/components/ATSChart.js` | Bar chart for ATS score display |
-| `frontend/src/components/VoiceInterview.js` | Voice interview practice component |
-| `data/jobs.txt` | Job descriptions used to build the vector database |
+```bash
+# Initialize a new git repository
+git init
+
+# Add all project files
+git add .
+
+# Create the initial commit
+git commit -m "feat: initial release - AI Career Copilot v1.0"
+
+# Rename branch to main
+git branch -M main
+
+# Add the GitHub remote origin
+git remote add origin https://github.com/Umanagalla27/ai-career-copilot.git
+
+# Push to GitHub
+git push -u origin main
+```
 
 ---
 
@@ -300,7 +327,7 @@ python -m spacy download en_core_web_sm
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Make your changes and commit: `git commit -m "feat: add your feature"`
+3. Commit your changes: `git commit -m "feat: add your feature"`
 4. Push the branch: `git push origin feature/your-feature-name`
 5. Open a Pull Request
 
@@ -315,4 +342,5 @@ This project is open-source. Feel free to use and modify it for your own project
 ## 👩‍💻 Author
 
 **Uma Nagalla**  
-GitHub: [@Umanagalla27](https://github.com/Umanagalla27)
+GitHub: [@Umanagalla27](https://github.com/Umanagalla27)  
+Email: nagallauma88@gmail.com
